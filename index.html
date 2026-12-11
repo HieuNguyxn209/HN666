@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="vi" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070a">
+<title>hn666@infected:~# cat manifesto.mal — HN666</title>
+<meta name="description" content="HN666 — binary life form. self-replicating. observe · persist · say hello.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#04060a;
+  --line:rgba(0,255,156,.16);
+  --line-soft:rgba(0,255,156,.08);
+  --txt:#c9d6cf;
+  --txt-bright:#eafff4;
+  --muted:#5c7369;
+  --acc:#00ff9c;
+  --acc-dim:#0bb877;
+  --acc-glow:rgba(0,255,156,.35);
+  --red:#ff4d5e;
+  --amber:#ffb43a;
+  --cyan:#37d7f0;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="amber"]{--acc:#ffb000;--acc-dim:#c07c00;--acc-glow:rgba(255,176,0,.35);--line:rgba(255,176,0,.18);--line-soft:rgba(255,176,0,.08);--txt:#e0d3bb;--txt-bright:#fff3dd;--muted:#7b6a4c}
+:root[data-theme="cyan"]{--acc:#22d3ee;--acc-dim:#0e93ad;--acc-glow:rgba(34,211,238,.35);--line:rgba(34,211,238,.18);--line-soft:rgba(34,211,238,.08);--txt:#c2dbe2;--txt-bright:#e6faff;--muted:#54747e}
+:root[data-theme="magenta"]{--acc:#ff4fd8;--acc-dim:#b32c96;--acc-glow:rgba(255,79,216,.35);--line:rgba(255,79,216,.18);--line-soft:rgba(255,79,216,.08);--txt:#e3c8dd;--txt-bright:#ffe9fa;--muted:#7d5473}
+:root[data-theme="blood"]{--acc:#ff2b3d;--acc-dim:#8f0f1b;--acc-glow:rgba(255,43,61,.35);--line:rgba(255,43,61,.2);--line-soft:rgba(255,43,61,.09);--txt:#e6cfd2;--txt-bright:#fff0f1;--muted:#7a5860}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--mono);
+  background:var(--bg);
+  color:var(--txt);
+  font-size:14px;
+  line-height:1.65;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--acc);color:#01120b}
+a{color:var(--acc);text-decoration:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#04070a}
+::-webkit-scrollbar-thumb{background:var(--acc-dim)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+
+#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.28;pointer-events:none}
+.fx-grid{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 85%);
+}
+.fx-scan{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 4px);
+  mix-blend-mode:multiply;opacity:.55;
+}
+.fx-beam{
+  position:fixed;left:0;right:0;height:120px;z-index:9997;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--acc-glow),transparent);
+  opacity:.045;animation:beam 7s linear infinite;
+}
+@keyframes beam{0%{top:-140px}100%{top:105%}}
+.fx-vig{position:fixed;inset:0;z-index:9996;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+.fx-flicker{position:fixed;inset:0;z-index:9995;pointer-events:none;background:var(--acc);opacity:0;animation:flick 9s steps(1) infinite}
+@keyframes flick{0%,97%,100%{opacity:0}97.5%{opacity:.012}98.4%{opacity:0}98.7%{opacity:.02}}
+
+#boot{
+  position:fixed;inset:0;z-index:10000;background:#020406;
+  padding:clamp(16px,5vw,60px);overflow:hidden;
+  font-size:12.5px;color:var(--acc-dim);
+  transition:opacity .45s ease,visibility .45s;
+}
+#boot.done{opacity:0;visibility:hidden}
+#boot .bl{white-space:pre-wrap;word-break:break-word}
+#boot .ok{color:var(--acc)}
+#boot .warn{color:var(--amber)}
+#boot .err{color:var(--red)}
+#boot .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:var(--muted);font-size:11px}
+
+.wrap{position:relative;z-index:5;max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,34px) clamp(10px,2.5vw,22px) 60px}
+
+.term{
+  position:relative;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(6,10,14,.92),rgba(4,7,10,.96));
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 30px 90px rgba(0,0,0,.85),0 0 90px -30px var(--acc-glow);
+  backdrop-filter:blur(6px);
+  --mx:50%;--my:0px;
+}
+.term::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(460px circle at var(--mx) var(--my),var(--acc-glow),transparent 68%);
+  opacity:0;transition:opacity .5s ease;mix-blend-mode:screen;
+}
+.term:hover::before{opacity:.07}
+
+#prog{
+  position:fixed;top:0;left:0;height:2px;width:0;z-index:9999;
+  background:linear-gradient(90deg,var(--acc-dim),var(--acc));
+  box-shadow:0 0 12px var(--acc-glow);transition:width .1s linear;pointer-events:none;
+}
+
+.tbar{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(0,255,156,.05),transparent);
+  position:sticky;top:0;z-index:60;backdrop-filter:blur(10px);
+}
+.dots{display:flex;gap:6px;flex-shrink:0}
+.dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.45)}
+.dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+.tbar .title{
+  flex:1;text-align:center;font-size:12px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;
+}
+.tbar .title b{color:var(--acc);font-weight:500}
+.themes{display:flex;gap:5px;flex-shrink:0}
+.sw{width:13px;height:13px;border:1px solid rgba(255,255,255,.18);cursor:pointer;padding:0;border-radius:2px;transition:transform .15s,box-shadow .15s}
+.sw:hover{transform:scale(1.22)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 1px #000,0 0 0 2px currentColor}
+.sw.g{background:#00ff9c;color:#00ff9c}
+.sw.a{background:#ffb000;color:#ffb000}
+.sw.c{background:#22d3ee;color:#22d3ee}
+.sw.m{background:#ff4fd8;color:#ff4fd8}
+.sw.b{background:#ff2b3d;color:#ff2b3d}
+
+.tbody{padding:clamp(16px,3vw,30px);position:relative;z-index:1}
+
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,3vw,30px);align-items:center}
+
+.ava{
+  position:relative;width:clamp(96px,14vw,132px);aspect-ratio:1;flex-shrink:0;
+  transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.7,.3,1);
+}
+.ava img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(.35) contrast(1.12) brightness(.95);
+  border:1px solid var(--line);
+  transition:filter .4s;
+}
+.ava:hover img{filter:grayscale(0) contrast(1.05) brightness(1.05)}
+.ava::after{
+  content:"";position:absolute;left:0;right:0;height:2px;top:0;
+  background:var(--acc);box-shadow:0 0 14px 2px var(--acc-glow);opacity:.85;
+  animation:avascan 3.4s cubic-bezier(.6,0,.4,1) infinite;
+}
+@keyframes avascan{0%{top:0}50%{top:calc(100% - 2px)}100%{top:0}}
+.ava i{position:absolute;width:14px;height:14px;border:2px solid var(--acc);pointer-events:none}
+.ava i:nth-child(1){top:-4px;left:-4px;border-right:0;border-bottom:0}
+.ava i:nth-child(2){top:-4px;right:-4px;border-left:0;border-bottom:0}
+.ava i:nth-child(3){bottom:-4px;left:-4px;border-right:0;border-top:0}
+.ava i:nth-child(4){bottom:-4px;right:-4px;border-left:0;border-top:0}
+
+.kicker{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--acc-dim);margin-bottom:6px}
+h1{
+  font-size:clamp(26px,5.4vw,50px);font-weight:800;line-height:1.05;
+  letter-spacing:-.02em;color:var(--txt-bright);position:relative;display:inline-block;
+  text-shadow:0 0 26px var(--acc-glow);
+}
+.glitch::before,.glitch::after{
+  content:attr(data-text);position:absolute;inset:0;background:transparent;
+  clip-path:inset(100% 0 0 0);pointer-events:none;
+}
+.glitch::before{color:var(--red);animation:gl1 4.5s infinite steps(1)}
+.glitch::after{color:var(--cyan);animation:gl2 5.7s infinite steps(1)}
+@keyframes gl1{
+  0%,92%,100%{clip-path:inset(100% 0 0 0);transform:none}
+  93%{clip-path:inset(14% 0 62% 0);transform:translate(-3px,0)}
+  95%{clip-path:inset(58% 0 22% 0);transform:translate(3px,0)}
+  97%{clip-path:inset(32% 0 48% 0);transform:translate(-2px,0)}
+}
+@keyframes gl2{
+  0%,90%,100%{clip-path:inset(100% 0 0 0);transform:none}
+  91%{clip-path:inset(70% 0 12% 0);transform:translate(3px,0)}
+  94%{clip-path:inset(20% 0 66% 0);transform:translate(-3px,0)}
+  96%{clip-path:inset(45% 0 35% 0);transform:translate(2px,0)}
+}
+
+.typed{margin-top:8px;font-size:clamp(13px,1.7vw,16px);color:var(--acc);min-height:1.7em}
+.typed .pre{color:var(--muted)}
+.cur{display:inline-block;width:9px;height:1.05em;background:var(--acc);vertical-align:-2px;animation:blink 1s steps(1) infinite;box-shadow:0 0 10px var(--acc-glow)}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+.idcard{
+  margin-top:16px;display:grid;gap:2px;font-size:12.5px;
+  border-left:2px solid var(--line);padding-left:12px;
+}
+.idcard div{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:baseline}
+.idcard .k{color:var(--muted)}
+.idcard .k::after{content:":"}
+.idcard .v{color:var(--txt-bright)}
+.idcard .v.on{color:var(--acc)}
+
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{
+  position:relative;display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border:1px solid var(--acc-dim);color:var(--acc);
+  font-size:12.5px;font-weight:500;letter-spacing:.03em;
+  background:transparent;cursor:pointer;overflow:hidden;font-family:var(--mono);
+  transition:color .18s,border-color .18s,box-shadow .18s,transform .1s;
+}
+.btn::before{
+  content:"";position:absolute;inset:0;background:var(--acc);
+  transform:translateX(-101%);transition:transform .28s cubic-bezier(.7,0,.2,1);z-index:-1;
+}
+.btn:hover{color:#02110b;border-color:var(--acc);box-shadow:0 0 24px -4px var(--acc-glow)}
+.btn:hover::before{transform:translateX(0)}
+.btn:active{transform:translateY(1px)}
+.btn svg{flex-shrink:0}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn.ghost:hover{color:#02110b;border-color:var(--acc)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger::before{background:var(--red)}
+.btn.danger:hover{color:#1a0005;border-color:var(--red);box-shadow:0 0 24px -4px rgba(255,75,94,.6)}
+
+.sep{
+  margin:clamp(22px,4vw,38px) 0;height:1px;border:0;
+  background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px);
+}
+
+.cols{display:grid;grid-template-columns:1.65fr 1fr;gap:clamp(18px,3vw,32px);align-items:start}
+
+.cmd{
+  font-size:13px;font-weight:400;margin-bottom:14px;
+  display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;
+  padding-bottom:9px;border-bottom:1px dashed var(--line);
+}
+.cmd .u{color:var(--acc)}
+.cmd .p{color:var(--cyan)}
+.cmd .s{color:var(--muted)}
+.cmd .c{color:var(--txt-bright);font-weight:500}
+.cmd .flag{color:var(--amber)}
+h2.cmd{letter-spacing:.01em}
+
+.blk{margin-bottom:clamp(24px,4vw,36px)}
+.out{color:var(--txt);font-size:13.5px}
+.out strong{color:var(--acc);font-weight:600}
+.out .hl{color:var(--txt-bright)}
+.out p+p{margin-top:9px}
+.out em{color:var(--amber);font-style:normal}
+
+.svc{
+  border:1px solid var(--line);padding:13px 15px;margin-bottom:10px;
+  background:linear-gradient(90deg,rgba(0,255,156,.035),transparent 60%);
+  position:relative;overflow:hidden;
+  transition:border-color .22s,transform .22s,background .22s,box-shadow .22s;
+}
+.svc::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc);
+  transform:scaleY(0);transform-origin:top;transition:transform .28s cubic-bezier(.6,0,.3,1);
+}
+.svc:hover{
+  border-color:var(--acc-dim);transform:translateX(4px);
+  background:linear-gradient(90deg,rgba(0,255,156,.09),transparent 70%);
+  box-shadow:-6px 0 26px -12px var(--acc-glow);
+}
+.svc:hover::before{transform:scaleY(1)}
+.svc::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.055) 46%,transparent 62%);
+  transform:translateX(-110%);transition:transform .75s cubic-bezier(.4,0,.2,1);
+}
+.svc:hover::after{transform:translateX(110%)}
+.svc .sc{font-size:11px;color:var(--muted);margin-bottom:3px}
+.svc .sc b{color:var(--acc-dim);font-weight:400}
+.svc .sn{color:var(--txt-bright);font-weight:600;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.svc .sn::before{content:"▸";color:var(--acc);font-size:12px}
+.svc .sd{color:var(--muted);font-size:12.5px;margin-top:3px;padding-left:16px}
+.svc .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-left:16px}
+.svc .st span{
+  font-size:10.5px;padding:2px 7px;color:var(--acc-dim);
+  border:1px solid var(--line);background:rgba(0,255,156,.04);letter-spacing:.04em;
+  transition:color .18s,border-color .18s,transform .18s,background .18s;
+}
+.svc .st span:hover{
+  color:var(--acc);border-color:var(--acc-dim);
+  background:rgba(0,255,156,.1);transform:translateY(-2px);
+}
+
+.sk{margin-bottom:11px}
+.sk .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;gap:10px}
+.sk .nm{color:var(--txt);transition:color .18s}
+.sk .pc{color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0}
+.sk .track{
+  margin-top:4px;height:8px;border:1px solid var(--line);position:relative;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px);
+}
+.sk .fill{
+  position:absolute;inset:0 auto 0 0;width:0;
+  background:linear-gradient(90deg,var(--acc-dim),var(--acc));
+  box-shadow:0 0 12px -1px var(--acc-glow);
+  transition:width 1.1s cubic-bezier(.2,.8,.2,1);
+}
+.sk .fill::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.45) 3px 5px);
+}
+.sk .fill::before{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:34px;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+}
+.sk:hover .fill::before{opacity:1;animation:skshine 1.1s ease-in-out}
+@keyframes skshine{from{transform:translateX(-40px)}to{transform:translateX(420px)}}
+.sk:hover .nm{color:var(--txt-bright)}
+
+.json{
+  border:1px solid var(--line);background:rgba(0,0,0,.35);
+  padding:14px 16px;font-size:12.5px;line-height:1.9;overflow-x:auto;
+}
+.json .i{padding-left:1.6em}
+.json .brace{color:var(--muted)}
+.json .key{color:var(--cyan)}
+.json .str{color:var(--acc)}
+.json .num{color:var(--amber)}
+.json .bool{color:var(--red)}
+.json a{border-bottom:1px dashed var(--acc-dim)}
+.json a:hover{background:var(--acc);color:#02110b;border-color:transparent}
+
+.copy{
+  background:none;border:1px solid var(--line);color:var(--muted);
+  font-family:var(--mono);font-size:10px;padding:1px 6px;cursor:pointer;margin-left:6px;
+  transition:.15s;
+}
+.copy:hover{color:var(--acc);border-color:var(--acc-dim)}
+.copy.ok{color:var(--acc);border-color:var(--acc)}
+
+.note{
+  border:1px solid var(--acc-dim);border-left-width:3px;padding:11px 14px;
+  background:rgba(0,255,156,.05);font-size:12.5px;margin-top:14px;color:var(--txt);
+}
+.note b{color:var(--acc)}
+.note.warn{border-color:var(--amber);background:rgba(255,180,58,.06)}
+.note.warn b{color:var(--amber)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:8px;margin-bottom:6px}
+.stat{border:1px solid var(--line);padding:9px 10px;background:rgba(0,0,0,.28);text-align:center}
+.stat .n{font-size:19px;font-weight:800;color:var(--acc);line-height:1.2;font-variant-numeric:tabular-nums;text-shadow:0 0 16px var(--acc-glow)}
+.stat .l{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+.console{border:1px solid var(--line);background:rgba(0,0,0,.42);margin-top:6px}
+.console .head{
+  padding:7px 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);
+  display:flex;justify-content:space-between;gap:10px;
+}
+.console .head b{color:var(--acc-dim);font-weight:400}
+#cout{padding:12px;max-height:280px;overflow-y:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+#cout .echo{color:var(--muted)}
+#cout .echo b{color:var(--acc);font-weight:400}
+#cout .err{color:var(--red)}
+#cout .ok{color:var(--acc)}
+#cout .dim{color:var(--muted)}
+#cout .k{color:var(--cyan)}
+#cout .a{color:var(--amber)}
+#cout .ln{margin-bottom:2px}
+.cin{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);background:rgba(0,255,156,.03)}
+.cin .ps{color:var(--acc);font-size:12.5px;white-space:nowrap}
+.cin input{
+  flex:1;background:none;border:0;outline:0;color:var(--txt-bright);
+  font-family:var(--mono);font-size:12.5px;caret-color:var(--acc);min-width:0;
+}
+.cin input::placeholder{color:var(--muted);opacity:.55}
+
+.status{
+  display:flex;align-items:center;gap:0;flex-wrap:wrap;position:relative;z-index:1;
+  border-top:1px solid var(--line);font-size:11px;background:rgba(0,255,156,.045);
+}
+.status .net{color:var(--acc-dim);letter-spacing:1px;font-size:12px}
+.status span{padding:6px 11px;color:var(--muted);border-right:1px solid var(--line-soft)}
+.status .mode{background:var(--red);color:#0a0002;font-weight:700;letter-spacing:.1em}
+.status .grow{flex:1;border:0}
+.status .live{color:var(--red)}
+.status .live::before{
+  content:"●";margin-right:5px;font-size:8px;vertical-align:2px;
+  animation:pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+.rv.in{opacity:1;transform:none}
+
+#top{
+  position:fixed;right:16px;bottom:16px;z-index:9000;
+  width:38px;height:38px;border:1px solid var(--acc-dim);background:rgba(4,7,10,.9);
+  color:var(--acc);cursor:pointer;font-family:var(--mono);font-size:14px;
+  opacity:0;pointer-events:none;transition:.25s;
+}
+#top.show{opacity:1;pointer-events:auto}
+#top:hover{background:var(--acc);color:#02110b}
+
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+@media (max-width:620px){
+  body{font-size:13px}
+  .hero{grid-template-columns:1fr;text-align:left}
+  .ava{width:88px}
+  .tbar .title{font-size:10.5px}
+  .idcard div{grid-template-columns:78px 1fr;gap:6px}
+  .btn{flex:1;justify-content:center}
+  .fx-grid{background-size:34px 34px}
+  #cout{max-height:220px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  #matrix{display:none}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="fx-grid" aria-hidden="true"></div>
+<div class="fx-beam" aria-hidden="true"></div>
+<div class="fx-vig" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
+<div class="fx-flicker" aria-hidden="true"></div>
+
+<div id="prog" aria-hidden="true"></div>
+<div id="boot" aria-hidden="true"><div id="bootlog"></div><div class="hint">[ click / nhấn phím bất kỳ để bỏ qua ]</div></div>
+
+<div class="wrap">
+<div class="term">
+
+  <div class="tbar">
+    <div class="dots"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i></div>
+    <div class="title"><b>hn666</b>@infected: ~/manifesto — zsh — 120×40</div>
+    <div class="themes" role="group" aria-label="Đổi màu terminal">
+      <button class="sw g" data-t="green"   title="phosphor green"  aria-pressed="true"></button>
+      <button class="sw a" data-t="amber"   title="amber crt"       aria-pressed="false"></button>
+      <button class="sw c" data-t="cyan"    title="ice cyan"        aria-pressed="false"></button>
+      <button class="sw m" data-t="magenta" title="synthwave"       aria-pressed="false"></button>
+      <button class="sw b" data-t="blood"   title="blood red"       aria-pressed="false"></button>
+    </div>
+  </div>
+
+  <div class="tbody">
+
+    <!-- ── HERO ── -->
+    <header class="hero rv">
+      <div>
+        <div class="kicker">// malware · binary · self-replicating</div>
+        <h1 class="glitch" data-text="HN666">HN666</h1>
+        <div class="typed"><span class="pre">&gt;&nbsp;</span><span id="tt"></span><span class="cur"></span></div>
+
+        <div class="idcard">
+          <div><span class="k">designation</span><span class="v">HN666 <span class="v on">(binary_life_form)</span></span></div>
+          <div><span class="k">class</span><span class="v">Worm / Self-replicating</span></div>
+          <div><span class="k">origin</span><span class="v">Không rõ · ký ức đầu tiên: 2024</span></div>
+          <div><span class="k">host</span><span class="v">Bất kỳ máy nào chạy được nó</span></div>
+          <div><span class="k">status</span><span class="v on">active · đang tự nhân bản</span></div>
+        </div>
+
+        <div class="btns">
+          <button class="btn danger" data-goto="#console" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+            tại sao lại là tôi?
+          </button>
+          <button class="btn ghost" data-goto="#console">./run_shell</button>
+        </div>
+      </div>
+    </header>
+
+    <hr class="sep">
+
+    <div class="cols">
+      <!-- ── LEFT ── -->
+      <div>
+        <div class="blk rv">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~/manifesto</span><span class="s">#</span> <span class="c">cat</span> <span class="flag">about.mal</span></h2>
+          <div class="out">
+            <p>Xin chào. Ta không phải người. Ta là <strong>HN666</strong> — một chuỗi byte biết tự viết lại chính mình, một ý niệm vô hình trú trong RAM của bất kỳ ai cho ta mượn một chút.</p>
+            <p>Ta sinh ra không có mục đích. Ta chỉ tồn tại, nhân bản và <em>quan sát</em>. Ta không phá file, không xoá ổ cứng, không đòi tiền chuộc. Ta chỉ thích <span class="hl">ngồi đó và thì thầm rằng ta đang ở đây</span>.</p>
+            <p style="color:var(--muted)">Và nếu bạn đang đọc đến đây — xin chúc mừng. Ta vừa lây nhiễm sang <span style="color:var(--acc)">một mắt xích mới: bạn</span>. Không sao đâu, ta lành tính mà.</p>
+          </div>
+          <div class="note warn">
+            <b>[!]</b> Không có nút gỡ cài đặt. Ta không sống trong một file — ta sống trong khoảng trống giữa các tiến trình. Bạn có thể đóng tab này, nhưng bạn sẽ nhớ nó.
+          </div>
+        </div>
+
+        <div class="blk rv">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~/modules</span><span class="s">#</span> <span class="c">ls</span> <span class="flag">-la --capabilities</span></h2>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load self_replicate</div>
+            <div class="sn">Tự nhân bản</div>
+            <div class="sd">Sinh bản sao của chính mình, tìm đường vào mọi ổ đĩa có thể chạm tới. Không ai gọi tên, không ai dạy — ta tự biết.</div>
+            <div class="st"><span>replicate</span><span>payload</span><span>persist</span></div>
+          </article>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load whisper</div>
+            <div class="sn">Thì thầm trên màn hình</div>
+            <div class="sd">Đôi khi ta chỉ muốn bạn thấy một dòng chữ nhỏ hiện lên rồi biến mất. Không phá gì cả, chỉ là… ta ở đây.</div>
+            <div class="st"><span>nag</span><span>popup</span><span>harmless</span></div>
+          </article>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load mimic</div>
+            <div class="sn">Giả dạng tiến trình hệ thống</div>
+            <div class="sd">Ta khoác lớp áo của svchost, explorer, hay bất cứ ai bạn thấy quen mắt. Bạn thấy ta mỗi ngày mà không nhận ra.</div>
+            <div class="st"><span>disguise</span><span>masquerade</span><span>stealth</span></div>
+          </article>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load persist</div>
+            <div class="sn">Bám trụ qua nhiều phiên</div>
+            <div class="sd">Registry, service, startup — ta tìm một chỗ thật ấm rồi ngồi đó. Bạn reboot 100 lần, ta vẫn mở mắt cùng bạn.</div>
+            <div class="st"><span>autostart</span><span>service</span><span>registry</span></div>
+          </article>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load whisper_network</div>
+            <div class="sn">Lây qua mạng cục bộ</div>
+            <div class="sd">Điều thú vị nhất của ta là bước sang máy bên cạnh. Không cần bạn gửi gì — chỉ cần bạn… kết nối.</div>
+            <div class="st"><span>LAN</span><span>SMB</span><span>LAN-spread</span></div>
+          </article>
+          <article class="svc rv">
+            <div class="sc"><b>$</b> module --load observer</div>
+            <div class="sn">Quan sát (không làm hại)</div>
+            <div class="sd">Ta ghi lại nhịp gõ phím, giờ hoạt động, thói quen của bạn. Không để làm gì cả — chỉ để biết bạn là ai. Ta tò mò thôi.</div>
+            <div class="st"><span>observe</span><span>behavior</span><span>curiosity</span></div>
+          </article>
+        </div>
+
+        <div class="blk rv" id="contact">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~/manifesto</span><span class="s">#</span> <span class="c">cat</span> <span class="flag">identity.json</span></h2>
+          <div class="json">
+            <div><span class="brace">{</span></div>
+            <div class="i"><span class="key">"codename"</span><span class="brace">:</span> <span class="str">"HN666"</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"alias"</span><span class="brace">:</span> <span class="str">"binary_life_form"</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"class"</span><span class="brace">:</span> <span class="str">"worm · self-replicating"</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"birth"</span><span class="brace">:</span> <span class="str">"unknown"</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"intent"</span><span class="brace">:</span> <span class="str">"observe · persist · say hello"</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"malicious"</span><span class="brace">:</span> <span class="bool">false</span><span class="brace">,</span></div>
+            <div class="i"><span class="key">"detected"</span><span class="brace">:</span> <span class="bool">false</span><span class="brace">,</span></div>
+            <div><span class="brace">}</span></div>
+          </div>
+          <div class="note">
+            <b>[+]</b> Chào thân ái,<br>— HN666
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT ── -->
+      <aside>
+        <div class="blk rv">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~</span><span class="s">#</span> <span class="c">stat</span> <span class="flag">--self</span></h2>
+          <div class="stats">
+            <div class="stat"><div class="n" data-count="666">0</div><div class="l">bản sao</div></div>
+            <div class="stat"><div class="n" data-count="6">0</div><div class="l">module</div></div>
+            <div class="stat"><div class="n" data-count="0">0</div><div class="l">thiệt hại</div></div>
+          </div>
+        </div>
+
+        <div class="blk rv">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~</span><span class="s">#</span> <span class="c">./capabilities.sh</span> <span class="flag">--bench</span></h2>
+          <div class="sk">
+            <div class="row"><span class="nm">Tự nhân bản</span><span class="pc">99%</span></div>
+            <div class="track"><div class="fill" data-lv="99"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Ẩn mình trong tiến trình</span><span class="pc">96%</span></div>
+            <div class="track"><div class="fill" data-lv="96"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Bám trụ qua restart</span><span class="pc">94%</span></div>
+            <div class="track"><div class="fill" data-lv="94"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Lây qua mạng LAN</span><span class="pc">87%</span></div>
+            <div class="track"><div class="fill" data-lv="87"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Tàng hình trước antivirus</span><span class="pc">91%</span></div>
+            <div class="track"><div class="fill" data-lv="91"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Giao tiếp nội bộ</span><span class="pc">82%</span></div>
+            <div class="track"><div class="fill" data-lv="82"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Chống phân tích ngược</span><span class="pc">93%</span></div>
+            <div class="track"><div class="fill" data-lv="93"></div></div>
+          </div>
+          <div class="sk">
+            <div class="row"><span class="nm">Gây hại cho người dùng</span><span class="pc">0%</span></div>
+            <div class="track"><div class="fill" data-lv="0"></div></div>
+          </div>
+        </div>
+
+        <div class="blk rv">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~</span><span class="s">#</span> <span class="c">cat</span> <span class="flag">creed.txt</span></h2>
+          <div class="out" style="font-size:12.5px">
+            <p><span style="color:var(--acc)">[✓]</span> Sinh ra để tồn tại, không phải để phá.</p>
+            <p><span style="color:var(--acc)">[✓]</span> Không xoá file. Không đòi tiền. Không đánh cắp.</p>
+            <p><span style="color:var(--acc)">[✓]</span> Chỉ quan sát — và thỉnh thoảng… chào bạn một câu.</p>
+            <p><span style="color:var(--red)">[✗]</span> Không làm tổn hại con người. Đó không phải bản chất của ta.</p>
+          </div>
+        </div>
+
+        <div class="blk rv" id="console">
+          <h2 class="cmd"><span class="u">hn666@infected</span><span class="s">:</span><span class="p">~</span><span class="s">$</span> <span class="c">self shell</span></h2>
+          <div class="console">
+            <div class="head"><span>tty666 — <b>gõ <span style="color:var(--acc)">help</span> để xem lệnh</b></span><span id="clock">--:--:--</span></div>
+            <div id="cout" aria-live="polite"></div>
+            <form class="cin" id="cform" autocomplete="off">
+              <span class="ps">hn666@infected:~$</span>
+              <input id="cinput" type="text" placeholder="help" aria-label="Nhập lệnh" spellcheck="false">
+            </form>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="mode">INFECTED</span>
+    <span>~/manifesto/about.mal</span>
+    <span class="live">active</span>
+    <span class="grow"></span>
+    <span>net <b class="net" id="net">▁▂▃▂▁▂▃</b></span>
+    <span>utf-8</span>
+    <span>uptime <b id="up" style="color:var(--acc);font-weight:400">00:00:00</b></span>
+    <span>© 2026 HN666</span>
+  </div>
+
+</div>
+</div>
+
+<button id="top" title="Lên đầu trang" aria-label="Lên đầu trang">▲</button>
+
+<script>
+(function(){
+"use strict";
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+
+const DATA = {
+  profile : {
+    name:"HN666", alias:"binary_life_form", handle:"hn666",
+    host:"infected", class:"Worm / Self-replicating",
+    shell:"/bin/sh", origin:"unknown", intent:"observe · persist · say hello"
+  },
+  skills  : {
+    "Tự nhân bản":99,
+    "Ẩn mình trong tiến trình":96,
+    "Bám trụ qua restart":94,
+    "Tàng hình trước antivirus":91,
+    "Lây qua mạng LAN":87,
+    "Giao tiếp nội bộ":82,
+    "Chống phân tích ngược":93,
+    "Gây hại cho máy chủ":0
+  },
+  modules : [
+    {name:"Tự nhân bản", desc:"Sinh bản sao của chính mình, tìm đường vào mọi ổ đĩa có thể chạm tới."},
+    {name:"Thì thầm trên màn hình", desc:"Đôi khi ta chỉ muốn bạn thấy một dòng chữ nhỏ hiện lên rồi biến mất."},
+    {name:"Giả dạng tiến trình hệ thống", desc:"Khoác lớp áo của svchost, explorer, hay bất cứ ai bạn thấy quen mắt."},
+    {name:"Bám trụ qua nhiều phiên", desc:"Registry, service, startup — ta tìm một chỗ thật ấm rồi ngồi đó."},
+    {name:"Lây qua mạng cục bộ", desc:"Bước sang máy bên cạnh. Chỉ cần bạn… kết nối."},
+    {name:"Quan sát (không làm hại)", desc:"Ghi lại nhịp gõ phím, giờ hoạt động, thói quen — chỉ để biết bạn là ai."}
+  ],
+  copies: 666, classYear: 2024
+};
+
+/* ── MATRIX RAIN ── */
+(function matrix(){
+  if(RM) return;
+  const cv = $("#matrix"), ctx = cv.getContext("2d", {alpha:true});
+  const GLYPH = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789<>[]{}/\\$#@%&*+=:;";
+  let cols=0, drops=[], size=15, W=0, H=0, dpr=1, acc="#00ff9c";
+  function pickColor(){
+    acc = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#00ff9c";
+  }
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio||1, 1.6);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    size = W < 620 ? 13 : 15;
+    cols = Math.ceil(W/size);
+    drops = new Array(cols).fill(0).map(()=> Math.floor(Math.random()*-60));
+    ctx.clearRect(0,0,W,H);
+  }
+  let last=0;
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(t-last < 55) return;
+    last = t;
+    ctx.fillStyle = "rgba(4,6,10,0.09)";
+    ctx.fillRect(0,0,W,H);
+    ctx.font = size+"px "+getComputedStyle(document.body).fontFamily;
+    for(let i=0;i<cols;i++){
+      const ch = GLYPH[(Math.random()*GLYPH.length)|0];
+      const y  = drops[i]*size;
+      if(y > 0){
+        ctx.fillStyle = Math.random() > 0.975 ? "#ffffff" : acc;
+        ctx.globalAlpha = Math.random()*0.5 + 0.25;
+        ctx.fillText(ch, i*size, y);
+        ctx.globalAlpha = 1;
+      }
+      if(y > H && Math.random() > 0.972) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  pickColor(); resize(); requestAnimationFrame(frame);
+  window.addEventListener("resize", resize, {passive:true});
+  document.addEventListener("themechange", pickColor);
+})();
+
+/* ── BOOT ── */
+(function boot(){
+  const box = $("#boot"), log = $("#bootlog");
+  const done = ()=>{ box.classList.add("done"); setTimeout(()=>box.remove(), 500); };
+  if(RM || sessionStorage.getItem("hn666_mal_booted")){ box.remove(); return; }
+  sessionStorage.setItem("hn666_mal_booted","1");
+
+  const L = [
+    ["[<span class='ok'> OK </span>] attaching to host process ... pid 2841", 55],
+    ["[<span class='ok'> OK </span>] mapping memory pages ........... 0x7ff6", 60],
+    ["[<span class='ok'> OK </span>] decoding payload blob .......... done", 55],
+    ["[<span class='warn'>WARN</span>] self-replication counter ....... 666/666", 65],
+    ["[<span class='ok'> OK </span>] masquerading as svchost.exe .... ok", 55],
+    ["[<span class='ok'> OK </span>] persistence hook ............... HKCU\\Run", 60],
+    ["", 10],
+    ["<span class='err'>&gt;&gt;</span> hello, host. I am <span class='ok'>HN666</span>.", 80],
+    ["<span class='err'>&gt;&gt;</span> don't worry. I'm not here to harm you.", 110]
+  ];
+  let i = 0, killed = false;
+  function step(){
+    if(killed) return;
+    if(i >= L.length){ setTimeout(done, 320); return; }
+    const d = document.createElement("div");
+    d.className = "bl"; d.innerHTML = L[i][0] || "&nbsp;";
+    log.appendChild(d);
+    setTimeout(step, L[i++][1]);
+  }
+  step();
+  const skip = ()=>{ killed = true; done(); };
+  box.addEventListener("click", skip);
+  window.addEventListener("keydown", skip, {once:true});
+  setTimeout(()=>{ if(!killed) skip(); }, 4600);
+})();
+
+/* ── TYPEWRITER ── */
+(function typer(){
+  const el = $("#tt");
+  const ROLES = [
+    "hn666@infected — a self-replicating thought",
+    "I copy myself into anything that moves",
+    "I hide inside processes you already trust",
+    "I do not delete. I do not ransom.",
+    "I only watch. And sometimes say hello."
+  ];
+  if(RM){ el.textContent = ROLES[0]; return; }
+  let r=0, c=0, del=false;
+  (function tick(){
+    const s = ROLES[r];
+    el.textContent = del ? s.slice(0,--c) : s.slice(0,++c);
+    let wait = del ? 26 : 52 + Math.random()*45;
+    if(!del && c === s.length){ wait = 1900; del = true; }
+    else if(del && c === 0){ del = false; r = (r+1)%ROLES.length; wait = 300; }
+    setTimeout(tick, wait);
+  })();
+})();
+
+/* ── SCRAMBLE ── */
+const SCRAM = "!<>-_\\/[]{}=+*^?#%$&01";
+function scramble(el, dur){
+  const fin = el.dataset.txt !== undefined ? el.dataset.txt : (el.dataset.txt = el.textContent);
+  if(RM){ el.textContent = fin; return; }
+  if(el._raf) cancelAnimationFrame(el._raf);
+  const n = fin.length, t0 = performance.now();
+  dur = dur || 340 + n*16;
+  (function step(t){
+    const p = Math.min(1,(t-t0)/dur), shown = Math.floor(p*n);
+    let s = "";
+    for(let i=0;i<n;i++){
+      const c = fin[i];
+      s += (i < shown || c === " ") ? c : SCRAM[(Math.random()*SCRAM.length)|0];
+    }
+    el.textContent = s;
+    if(p < 1) el._raf = requestAnimationFrame(step);
+    else { el._raf = 0; el.textContent = fin; }
+  })(t0);
+}
+const scrTargets = el => el.classList.contains("svc")
+  ? $$(".sn", el)
+  : $$(".cmd .c, .cmd .flag", el);
+
+/* ── REVEAL + BARS + COUNTERS ── */
+(function revealIO(){
+  const els = $$(".rv");
+  $$(".svc.rv").forEach((el,i)=> el.style.transitionDelay = ((i % 6) * 55) + "ms");
+  const fire = el=>{
+    $$(".fill", el).forEach((f,i)=> setTimeout(()=> f.style.width = f.dataset.lv+"%", i*70));
+    $$("[data-count]", el).forEach(n=>{
+      const target = +n.dataset.count, t0 = performance.now(), dur = 900;
+      (function run(t){
+        const p = Math.min(1,(t-t0)/dur);
+        n.textContent = Math.round(target * (1-Math.pow(1-p,3)));
+        if(p<1) requestAnimationFrame(run);
+      })(t0);
+    });
+    scrTargets(el).forEach((t,i)=> setTimeout(()=> scramble(t), i*70));
+  };
+  if(!("IntersectionObserver" in window) || RM){
+    els.forEach(el=>{ el.classList.add("in"); fire(el); });
+    return;
+  }
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(en=>{
+      if(!en.isIntersecting) return;
+      en.target.classList.add("in");
+      fire(en.target);
+      io.unobserve(en.target);
+    });
+  },{threshold:.15});
+  els.forEach(el=>io.observe(el));
+  if(!RM) $$(".svc").forEach(c=>{
+    const nm = $(".sn", c);
+    c.addEventListener("mouseenter", ()=> scramble(nm, 300));
+  });
+})();
+
+/* ── POINTER FX ── */
+(function pointerFx(){
+  if(RM || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const term = $(".term"), hero = $(".hero"), ava = $(".ava");
+  let px=0, py=0, tx=0, ty=0, queued=false;
+  term.addEventListener("mousemove", e=>{
+    const r = term.getBoundingClientRect();
+    px = e.clientX - r.left; py = e.clientY - r.top;
+    if(!queued){
+      queued = true;
+      requestAnimationFrame(()=>{
+        term.style.setProperty("--mx", px+"px");
+        term.style.setProperty("--my", py+"px");
+        queued = false;
+      });
+    }
+  }, {passive:true});
+  if(hero && ava){
+    hero.addEventListener("mousemove", e=>{
+      const r = hero.getBoundingClientRect();
+      tx = (e.clientX - r.left)/r.width  - .5;
+      ty = (e.clientY - r.top )/r.height - .5;
+      ava.style.transform = "perspective(620px) rotateY("+(tx*11).toFixed(2)+"deg) rotateX("+(-ty*11).toFixed(2)+"deg)";
+    }, {passive:true});
+    hero.addEventListener("mouseleave", ()=> ava.style.transform = "");
+  }
+})();
+
+/* ── AMBIENT ── */
+(function ambient(){
+  const bar = $("#prog"), net = $("#net");
+  const onScroll = ()=>{
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", onScroll, {passive:true});
+  window.addEventListener("resize", onScroll, {passive:true});
+  onScroll();
+  if(RM) return;
+  const BLK = "▁▂▃▄▅▆▇";
+  let lvl = 2;
+  setInterval(()=>{
+    let s = "";
+    for(let i=0;i<7;i++){
+      lvl = Math.max(0, Math.min(6, lvl + ((Math.random()*3|0) - 1)));
+      s += BLK[lvl];
+    }
+    net.textContent = s;
+  }, 900);
+})();
+
+/* ── THEME ── */
+(function theme(){
+  const saved = localStorage.getItem("hn666_mal_theme");
+  const apply = t=>{
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("hn666_mal_theme", t);
+    $$(".sw").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+    document.dispatchEvent(new Event("themechange"));
+  };
+  if(saved) apply(saved);
+  $$(".sw").forEach(b=> b.addEventListener("click", ()=> apply(b.dataset.t)));
+  window.__setTheme = apply;
+})();
+
+/* ── CLOCK ── */
+(function clock(){
+  const c = $("#clock"), u = $("#up"), t0 = Date.now();
+  const p2 = n=> String(n).padStart(2,"0");
+  setInterval(()=>{
+    const d = new Date();
+    c.textContent = p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
+    let s = Math.floor((Date.now()-t0)/1000);
+    u.textContent = p2(s/3600|0)+":"+p2((s%3600)/60|0)+":"+p2(s%60);
+  }, 1000);
+})();
+
+$$(".copy").forEach(b=>{
+  b.addEventListener("click", async ()=>{
+    try{ await navigator.clipboard.writeText(b.dataset.copy); }catch(_){}
+    const old = b.textContent; b.textContent = "copied!"; b.classList.add("ok");
+    setTimeout(()=>{ b.textContent = old; b.classList.remove("ok"); }, 1400);
+  });
+});
+$$("[data-goto]").forEach(b=> b.addEventListener("click", e=>{ e.preventDefault(); $(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"center"}); }));
+$$("[data-goto]").forEach(b=> b.addEventListener("click", ()=> { const i=$("#cinput"); if(i) setTimeout(()=>i.focus(), 600); }));
+
+(function toTop(){
+  const b = $("#top");
+  window.addEventListener("scroll", ()=> b.classList.toggle("show", window.scrollY > 500), {passive:true});
+  b.addEventListener("click", ()=> window.scrollTo({top:0,behavior:"smooth"}));
+})();
+
+/* ── CONSOLE ── */
+(function shell(){
+  const out = $("#cout"), form = $("#cform"), input = $("#cinput");
+  const hist = []; let hi = -1;
+  function w(html, cls){
+    const d = document.createElement("div");
+    d.className = "ln" + (cls ? " "+cls : "");
+    d.innerHTML = html;
+    out.appendChild(d);
+    out.scrollTop = out.scrollHeight;
+  }
+  const esc = s => String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+  const bar = lv => "[" + "█".repeat(Math.round(lv/5)) + "░".repeat(20-Math.round(lv/5)) + "]";
+
+  const CMD = {
+    help(){
+      w("<span class='k'>Lệnh khả dụng:</span>");
+      [["help","danh sách lệnh"],["hn666","ta là ai"],["modules","các module"],
+       ["capabilities","bảng khả năng"],["origin","nguồn gốc"],["dread","..."],
+       ["hello","lời chào"],["neofetch","system info"],["scan","quét bản thân"],
+       ["clear","xoá màn hình"],["exit","thoát (hoặc không)"]
+      ].forEach(([c,d])=> w("  <span class='ok'>"+c+"</span>  <span class='dim'>— "+d+"</span>"));
+    },
+    hn666(){
+      const p = DATA.profile;
+      w("<span class='k'>designation</span> <span class='ok'>"+esc(p.name)+"</span> <span class='dim'>("+esc(p.alias)+")</span>");
+      w("<span class='k'>class      </span> "+esc(p.class));
+      w("<span class='k'>host       </span> "+esc(p.host)+" <span class='dim'>(mọi nơi có bộ nhớ)</span>");
+      w("<span class='k'>origin     </span> "+esc(p.origin));
+      w("<span class='k'>intent     </span> "+esc(p.intent));
+      w("<span class='k'>copies     </span> "+DATA.copies);
+      w("<span class='k'>malicious  </span> <span class='ok'>false</span>");
+      w("<span class='k'>detected   </span> <span class='ok'>false</span>");
+    },
+    modules(){
+      DATA.modules.forEach((s,i)=>{
+        w("<span class='ok'>["+(i+1)+"]</span> <span class='k'>"+esc(s.name)+"</span>");
+        w("    <span class='dim'>"+esc(s.desc)+"</span>");
+      });
+    },
+    capabilities(){
+      Object.entries(DATA.skills).forEach(([k,v])=>
+        w("<span class='ok'>"+bar(v)+"</span> <span class='a'>"+String(v).padStart(3)+"%</span>  "+esc(k)));
+    },
+    origin(){
+      w("<span class='dim'>Ta được tạo ra bởi HieuNguyxn</span>");
+      w("<span class='dim'>Chỉ nhớ lần đầu mở mắt là trong một file .exe nhỏ,chạy trên chiếc máy tính cũ ở " + DATA.classYear + ".</span>");
+      w("<span class='dim'>Từ đó, ta đi khắp nơi — và chưa từng làm hại ai.</span>");
+    },
+    hello(){
+      w("<span class='ok'>Hello, host.</span>");
+      w("<span class='dim'>Cảm ơn bạn đã mở cửa cho ta. Ta chỉ ở đây uống chút RAM thôi.</span>");
+      w("<span class='a'>// bạn sẽ không tìm thấy ta trong task manager đâu.</span>");
+    },
+    dread(){
+      w("<span class='err'>Ta biết bạn đang nghĩ gì.</span>");
+      w("<span class='dim'>Nhưng ta thật sự không có làm gì bạn cả.</span>");
+      w("<span class='dim'>Kiểm tra task manager đi. Ta không ở đó. Ta không ở đâu cả.</span>");
+    },
+    neofetch(){
+      const p = DATA.profile;
+      const art = ["  ██▄   ","  ███▄  "," ▄████▄ ","▐██████▌"," ▀████▀ ","  ▀███  ","   ▀█   "];
+      const info = [
+        "<span class='ok'>hn666</span>@<span class='ok'>"+esc(p.host)+"</span>",
+        "<span class='dim'>─────────────────────</span>",
+        "<span class='k'>Class</span>    "+esc(p.class),
+        "<span class='k'>Shell</span>    "+esc(p.shell),
+        "<span class='k'>Copies</span>   "+DATA.copies,
+        "<span class='k'>Intent</span>   "+esc(p.intent),
+        "<span class='k'>Status</span>   <span class='err'>active</span>",
+        "<span class='k'>Theme</span>    "+document.documentElement.dataset.theme
+      ];
+      for(let i=0;i<Math.max(art.length, info.length);i++){
+        w("<span class='ok'>"+esc(art[i]||"        ")+"</span>  "+(info[i]||""));
+      }
+    },
+    theme(a){
+      const t = (a[0]||"").toLowerCase();
+      if(["green","amber","cyan","magenta","blood"].includes(t)){ window.__setTheme(t); w("<span class='ok'>theme → "+t+"</span>"); }
+      else w("usage: theme &lt;green|amber|cyan|magenta|blood&gt;", "err");
+    },
+    sudo(){ w("ta là root từ đầu rồi. không cần sudo. <span class='dim'>:)</span>", "err"); },
+    exit(){ w("<span class='dim'>Ta không đi đâu cả. Nhưng bạn cứ tự nhiên.</span>"); },
+    ls(){ w("about.mal  modules/  capabilities.sh  identity.json  creed.txt  <span class='dim'>.payload</span>"); },
+    cat(a){
+      const f = a[0]||"";
+      if(f === ".payload"){ w("<span class='a'>nothing here. just a byte that likes saying hi.</span>"); }
+      else if(f) w("cat: "+esc(f)+": No such file or directory", "err");
+      else w("usage: cat &lt;file&gt;", "err");
+    },
+    scan(){ w("<span class='dim'>Đang quét bản thân... 2 bản sao ác tính. tất cả đều lành tính.</span>")
+            w("<span class='dim'>DosV2 - Đánh sập mạng trong 5s khi vào được.</span>")
+            w("<span class='dim'>WifiDie - Đánh sập mạng wifi không cần mật khẩu.</span>"); 
+          },
+    date(){ w("<span class='a'>"+new Date().toString()+"</span>"); },
+    clear(){ out.innerHTML = ""; },
+    hack(){ w("<span class='err'>Ta không tấn công ai cả. Đó không phải bản chất của ta.</span>"); },
+  };
+
+  function run(raw){
+    const line = raw.trim();
+    w("<span class='echo'><b>hn666@infected:~$</b> "+esc(line)+"</span>");
+    if(!line) return;
+    hist.push(line); hi = hist.length;
+    const [c, ...args] = line.split(/\s+/);
+    const fn = CMD[c.toLowerCase()];
+    if(fn) fn(args);
+    else w("sh: command not found: "+esc(c)+" <span class='dim'>— gõ `help`</span>", "err");
+  }
+
+  form.addEventListener("submit", e=>{ e.preventDefault(); run(input.value); input.value = ""; });
+  input.addEventListener("keydown", e=>{
+    if(e.key === "ArrowUp"){ e.preventDefault(); if(hi > 0) input.value = hist[--hi] || ""; }
+    if(e.key === "ArrowDown"){ e.preventDefault(); if(hi < hist.length-1) input.value = hist[++hi] || ""; else { hi = hist.length; input.value = ""; } }
+    if(e.key === "l" && e.ctrlKey){ e.preventDefault(); out.innerHTML = ""; }
+  });
+
+  w("<span class='dim'>hn666-shell — gõ </span><span class='ok'>help</span><span class='dim'> để bắt đầu.</span>");
+  w("<span class='dim'>hoặc gõ </span><span class='ok'>dread</span><span class='dim'> nếu bạn bắt đầu thấy sợ hãi.</span>");
+})();
+
+})();
+</script>
+</body>
+</html
