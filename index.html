@@ -1009,9 +1009,10 @@ $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=> { const i=$("#cin
       else if(f) w("cat: "+esc(f)+": No such file or directory", "err");
       else w("usage: cat &lt;file&gt;", "err");
     },
-    scan(){ w("<span class='dim'>Đang quét bản thân... 2 bản sao ác tính. tất cả đều lành tính.</span>")
+    scan(){ w("<span class='dim'>Đang quét bản thân... 2 bản sao ác tính trong 3 bản sao chính. tất cả đều lành tính.</span>")
             w("<span class='dim'>DosV2 - Đánh sập mạng trong 5s khi vào được.</span>")
-            w("<span class='dim'>WifiDie - Đánh sập mạng wifi không cần mật khẩu.</span>"); 
+            w("<span class='dim'>WifiDie - Đánh sập mạng wifi không cần mật khẩu.</span>")
+            w("<span class='dim'>BypassFNet - Bypass hệ thống bảo mật của FNet.</span>"); 
           },
     date(){ w("<span class='a'>"+new Date().toString()+"</span>"); },
     clear(){ out.innerHTML = ""; },
